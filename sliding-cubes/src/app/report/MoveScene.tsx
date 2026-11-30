@@ -21,6 +21,7 @@ export interface MoveSceneProps {
 	/** Milliseconds per move. */
 	stepMs: number;
 	fill?: boolean;
+	topDown?: boolean;
 }
 
 const CUBE = "#0ea5e9";
@@ -119,7 +120,7 @@ function Cubes({ start, moves, groups = [], stepMs, clockRef, playing }: MoveSce
 }
 
 export default function MoveScene(props: MoveSceneProps) {
-	const { start, moves, box } = props;
+	const { start, moves, box, topDown } = props;
 	const clockRef = useRef(0);
 	// Frame every cell the animation touches, plus the box.
 	const extent = useMemo(() => {
@@ -170,11 +171,15 @@ export default function MoveScene(props: MoveSceneProps) {
 			{(slideActive !== null || visible) && (
 				<Canvas
 					frameloop={playing ? "always" : "demand"}
-					camera={{ up: [0, 0, 1], fov: 40, position: [middle.x + distance * 0.8, middle.y - distance * 1.3, middle.z + distance * 0.8] }}
+					camera={{ up: topDown ? [0, 1, 0] : [0, 0, 1],
+						fov: 40,
+						position: topDown
+							? [middle.x, middle.y, middle.z + distance]
+							: [middle.x + distance * 0.8, middle.y - distance * 1.3, middle.z + distance * 0.8], }}
 				>
 					<ambientLight intensity={0.75} />
 					<directionalLight position={[middle.x + 6, middle.y - 9, middle.z + 12]} intensity={1.5} />
-					<OrbitControls makeDefault target={middle} enableZoom={false} />
+					<OrbitControls makeDefault target={middle} enableZoom={false} enableRotate={!topDown} />
 					<gridHelper
 						args={[Math.ceil(size) + 6, Math.ceil(size) + 6, "#a1a1aa", "#d4d4d8"]}
 						rotation={[Math.PI / 2, 0, 0]}
