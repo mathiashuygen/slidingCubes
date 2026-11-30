@@ -16,7 +16,7 @@ Use the repository's `presentation` branch. Run the following in two separate te
 ```sh
 cd sliding-cubes
 npm ci
-npm run dev -- --port 3000
+npm run dev -- --port 3000 --hostname localhost
 ```
 
 Wait for the app to report that it is ready at [http://localhost:3000](http://localhost:3000).
