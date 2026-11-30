@@ -74,7 +74,7 @@ function plan(start: Cell[], moves: Move[]): Plan {
 	return { mover, paths, frames };
 }
 
-function Cubes({ start, moves, groups = [], stepMs, clockRef }: MoveSceneProps & { clockRef: RefObject<number> }) {
+function Cubes({ start, moves, groups = [], stepMs, clockRef, playing }: MoveSceneProps & { clockRef: RefObject<number>; playing: boolean }) {
 	const { mover, paths, frames } = useMemo(() => plan(start, moves), [start, moves]);
 	const refs = useRef<(Group | null)[]>([]);
 	const reducedMotion = useRef(false);
@@ -88,7 +88,7 @@ function Cubes({ start, moves, groups = [], stepMs, clockRef }: MoveSceneProps &
 	);
 
 	useFrame((_, delta) => {
-		if (!reducedMotion.current) clockRef.current += delta * 1000;
+		if (playing && !reducedMotion.current) clockRef.current += delta * 1000;
 		const total = moves.length * stepMs + HOLD_MS;
 		if (clockRef.current >= total) clockRef.current = 0;
 		const step = Math.min(Math.floor(clockRef.current / stepMs), moves.length);
@@ -96,7 +96,7 @@ function Cubes({ start, moves, groups = [], stepMs, clockRef }: MoveSceneProps &
 		const frame = frames[step];
 		refs.current.forEach((g, i) => {
 			if (!g) return;
-			const moving = !reducedMotion.current && step < moves.length && mover[step] === i;
+			const moving = playing && !reducedMotion.current && step < moves.length && mover[step] === i;
 			g.position.copy(moving ? along(paths[step], t) : frame[i]);
 			const mesh = g.children[0] as unknown as { material: { color: { set(c: string): void } } };
 			mesh.material.color.set(moving ? MOVING : colors[i]);
@@ -133,9 +133,28 @@ export default function MoveScene(props: MoveSceneProps) {
 	const size = Math.max(...[0, 1, 2].map((i) => extent.max[i] - extent.min[i]));
 	const distance = size * 0.95 + 2;
 
-	// Release offscreen WebGL contexts while preserving the playback position.
+	// Report scenes release their offscreen contexts. Preloaded embeds keep theirs ready.
 	const holder = useRef<HTMLDivElement>(null);
 	const [visible, setVisible] = useState(false);
+	const [slideActive, setSlideActive] = useState<boolean | null>(null);
+	useEffect(() => {
+		if (!props.fill || window.parent === window ||
+			new URLSearchParams(window.location.search).get("preload") !== "1") return;
+
+		function onSlideMessage(event: MessageEvent) {
+			if (event.source !== window.parent) return;
+			if (event.data === "slide:start") setSlideActive(true);
+			if (event.data === "slide:stop") {
+				clockRef.current = 0;
+				setSlideActive(false);
+			}
+		}
+
+		window.addEventListener("message", onSlideMessage);
+		// The embed may finish loading after reveal.js has already activated its slide.
+		window.parent.postMessage("animation:ready", "*");
+		return () => window.removeEventListener("message", onSlideMessage);
+	}, [props.fill]);
 	useEffect(() => {
 		const el = holder.current;
 		if (!el) return;
@@ -144,10 +163,13 @@ export default function MoveScene(props: MoveSceneProps) {
 		return () => observer.disconnect();
 	}, []);
 
+	const playing = slideActive ?? visible;
+
 	return (
 		<div ref={holder} className={`w-full overflow-hidden bg-zinc-50 dark:bg-zinc-900 ${props.fill ? "h-full" : "h-64 rounded-md"}`}>
-			{visible && (
+			{(slideActive !== null || visible) && (
 				<Canvas
+					frameloop={playing ? "always" : "demand"}
 					camera={{ up: [0, 0, 1], fov: 40, position: [middle.x + distance * 0.8, middle.y - distance * 1.3, middle.z + distance * 0.8] }}
 				>
 					<ambientLight intensity={0.75} />
@@ -168,7 +190,7 @@ export default function MoveScene(props: MoveSceneProps) {
 							<Edges color="#10b981" />
 						</mesh>
 					)}
-					<Cubes {...props} clockRef={clockRef} />
+					<Cubes {...props} clockRef={clockRef} playing={playing} />
 				</Canvas>
 			)}
 		</div>

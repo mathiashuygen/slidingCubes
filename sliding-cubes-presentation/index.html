@@ -212,8 +212,8 @@
       <h3 style="margin: 0 0 6px; font-size: 0.68em;">[a] Lower the head</h3>
       <iframe
         title="[a] Lower the head"
-        data-src="http://localhost:3000/report/animation/a"
-        data-preload        
+        data-src="http://localhost:3000/report/animation/a?preload=1"
+        data-preload
         style="display: block; width: 100%; height: 220px; border: 0;">
       </iframe>
     </div>
@@ -222,7 +222,7 @@
       <h3 style="margin: 0 0 6px; font-size: 0.68em;">[b] Open a gap and lower a cube</h3>
       <iframe
         title="[b] Open a gap and lower a cube"
-        data-src="http://localhost:3000/report/animation/b"
+        data-src="http://localhost:3000/report/animation/b?preload=1"
         data-preload
         style="display: block; width: 100%; height: 220px; border: 0;">
       </iframe>
@@ -232,7 +232,7 @@
       <h3 style="margin: 0 0 6px; font-size: 0.68em;">[c] Slide the base down</h3>
       <iframe
         title="[c] Slide the base down"
-        data-src="http://localhost:3000/report/animation/c"
+        data-src="http://localhost:3000/report/animation/c?preload=1"
         data-preload
         style="display: block; width: 100%; height: 220px; border: 0;">
       </iframe>
@@ -242,7 +242,7 @@
       <h3 style="margin: 0 0 6px; font-size: 0.68em;">[d] Rotate the base down</h3>
       <iframe
         title="[d] Rotate the base down"
-        data-src="http://localhost:3000/report/animation/d"
+        data-src="http://localhost:3000/report/animation/d?preload=1"
         data-preload
         style="display: block; width: 100%; height: 220px; border: 0;">
       </iframe>
@@ -324,6 +324,14 @@
   <script src="./node_modules/reveal.js/dist/reveal.js"></script>
   <script src="./node_modules/reveal.js/dist/plugin/math.js"></script>
   <script>
+    window.addEventListener("message", (event) => {
+      if (event.data !== "animation:ready") return;
+      const frame = [...document.querySelectorAll("iframe[data-preload][src]")]
+        .find((element) => element.contentWindow === event.source);
+      if (!frame || event.origin !== new URL(frame.src).origin) return;
+      frame.contentWindow.postMessage(frame.closest("section") === Reveal.getCurrentSlide() ? "slide:start" : "slide:stop", event.origin);
+    });
+
     Reveal.initialize({
       hash: true,
       slideNumber: true,
