@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { Playground } from "@/components/Playground";
+import { EmbeddedViewer } from "./EmbeddedViewer";
 import { levels3D } from "@/game/levels";
 
 export const dynamicParams = false;
@@ -13,5 +13,5 @@ export default async function ViewerPage({ params }: { params: Promise<{ level: 
 	const example = levels3D.find(({ id }) => id === level);
 	if (!example) notFound();
 
-	return <Playground key={example.id} embeddedLevel={example} />;
+	return <EmbeddedViewer level={example} />;
 }
