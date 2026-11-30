@@ -91,7 +91,7 @@ export function CaseAnimation({ name, caption }: { name: keyof typeof CASES; cap
 	);
 }
 
-export function OperationAnimation({ name, label }: { name: OperationDemoName; label?: string }) {
+export function OperationAnimation({ name, label, embedded = false }: { name: OperationDemoName; label?: string; embedded?: boolean }) {
 	const data = useMemo(() => {
 		try {
 			return operationDemo(name);
@@ -104,11 +104,16 @@ export function OperationAnimation({ name, label }: { name: OperationDemoName; l
 		...(data.pin ? [{ cells: [data.pin], color: RED }] : []),
 		{ cells: data.highlight, color: AMBER },
 	];
+	if (embedded) {
+		return <MoveScene {...data} groups={groups} stepMs={operationStepMs(data.moves)} fill />;
+	}
 	return <MovePlayer {...data} groups={groups} label={label}
 		caption={`${data.name} · Amber marks the relevant cubes at the start. Purple marks the moving cube. Drag to rotate.`} />;
 }
 
-function MovePlayer({ start, moves, box, groups, label, caption, flat = false, stepMs = moves.length > 20 ? 280 : 850 }: {
+const operationStepMs = (moves: Move[]) => moves.length > 20 ? 280 : 850;
+
+function MovePlayer({ start, moves, box, groups, label, caption, flat = false, stepMs = operationStepMs(moves) }: {
 	start: Cell[]; moves: Move[]; box?: Box; groups: ColorGroup[]; label?: string; caption?: string; flat?: boolean; stepMs?: number;
 }) {
 	return (

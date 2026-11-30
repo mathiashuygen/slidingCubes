@@ -20,6 +20,7 @@ export interface MoveSceneProps {
 	groups?: ColorGroup[];
 	/** Milliseconds per move. */
 	stepMs: number;
+	fill?: boolean;
 }
 
 const CUBE = "#0ea5e9";
@@ -144,7 +145,7 @@ export default function MoveScene(props: MoveSceneProps) {
 	}, []);
 
 	return (
-		<div ref={holder} className="h-64 w-full overflow-hidden rounded-md bg-zinc-50 dark:bg-zinc-900">
+		<div ref={holder} className={`w-full overflow-hidden bg-zinc-50 dark:bg-zinc-900 ${props.fill ? "h-full" : "h-64 rounded-md"}`}>
 			{visible && (
 				<Canvas
 					camera={{ up: [0, 0, 1], fov: 40, position: [middle.x + distance * 0.8, middle.y - distance * 1.3, middle.z + distance * 0.8] }}
