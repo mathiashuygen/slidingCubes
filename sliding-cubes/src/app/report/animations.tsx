@@ -153,9 +153,24 @@ function SquarePlayback({ start, moves, stepMs }: { start: Cell[]; moves: Move[]
 }
 
 const primitives = [
-	{ label: "Slide", support: [[0, 0, 0], [1, 0, 0]], move: { from: [0, 1, 0], to: [1, 1, 0] } },
-	{ label: "Convex transition", support: [[0, 0, 0]], move: { from: [0, 1, 0], to: [1, 0, 0] } },
-] satisfies { label: string; support: Cell[]; move: Move }[];
+	{ id: "slide", label: "Slide", support: [[0, 0, 0], [1, 0, 0]], move: { from: [0, 1, 0], to: [1, 1, 0] } },
+	{ id: "convex", label: "Convex transition", support: [[0, 0, 0]], move: { from: [0, 1, 0], to: [1, 0, 0] } },
+] satisfies { id: "slide" | "convex"; label: string; support: Cell[]; move: Move }[];
+
+function primitiveData({ support, move }: (typeof primitives)[number], flat: boolean) {
+	const project = ([x, y, z]: Cell): Cell => flat ? [x, y, z] : [x, z, y];
+	const start = [...support.map(project), project(move.from)];
+	const mapped = { from: project(move.from), to: project(move.to) };
+	const box: Box = { min: [0, 0, 0], max: [1, 0, 1] };
+	const legality = checkMove(new Configuration(start), mapped, flat ? rules2D : rules3D(box));
+	if (!legality.legal) throw new Error(legality.message);
+	return { start, moves: [mapped], groups: [{ cells: [mapped.from], color: AMBER }], box };
+}
+
+export function PrimitiveAnimation({ name }: { name: "slide" | "convex" }) {
+	const primitive = primitives.find(({ id }) => id === name)!;
+	return <MoveScene {...primitiveData(primitive, false)} stepMs={850} fill />;
+}
 
 export function TransitionAnimations() {
 	return (
@@ -164,15 +179,9 @@ export function TransitionAnimations() {
 				<section key={String(flat)} aria-label={flat ? "2D move animations" : "3D move animations"}>
 					<h3 className="font-semibold">{flat ? "2D square moves" : "3D cube moves"}</h3>
 					<div className="grid gap-4 sm:grid-cols-2">
-						{primitives.map(({ label, support, move }) => {
-							const project = ([x, y, z]: Cell): Cell => flat ? [x, y, z] : [x, z, y];
-							const start = [...support.map(project), project(move.from)];
-							const mapped = { from: project(move.from), to: project(move.to) };
-							const box: Box = { min: [0, 0, 0], max: [1, 0, 1] };
-							const legality = checkMove(new Configuration(start), mapped, flat ? rules2D : rules3D(box));
-							if (!legality.legal) throw new Error(legality.message);
-							return <MovePlayer key={label} start={start} moves={[mapped]} groups={[{ cells: [mapped.from], color: AMBER }]}
-								label={label} flat={flat} {...(flat ? {} : { box })} />;
+						{primitives.map((primitive) => {
+							const { box, ...data } = primitiveData(primitive, flat);
+							return <MovePlayer key={primitive.id} {...data} label={primitive.label} flat={flat} box={flat ? undefined : box} />;
 						})}
 					</div>
 				</section>
