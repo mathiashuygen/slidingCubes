@@ -158,8 +158,15 @@
   </div>
 
   <script src="./node_modules/reveal.js/dist/reveal.js"></script>
+  <script src="./node_modules/reveal.js/dist/plugin/math.js"></script>
   <script>
-    Reveal.initialize({ hash: true, slideNumber: true, transition: "none" });
+    Reveal.initialize({
+      hash: true,
+      slideNumber: true,
+      transition: "none",
+      katex: { local: "./node_modules/katex" },
+      plugins: [RevealMath.KaTeX],
+    });
   </script>
 </body>
 </html>
