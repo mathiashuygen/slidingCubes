@@ -57,8 +57,8 @@ type SolverRun =
 	| { status: "error"; message: string };
 
 /** Debug viewer for both modes: play by clicking, or load a move list and step through it. */
-export function Playground() {
-	const [state, dispatch] = useReducer(gameReducer, levels2D[0], initGame);
+export function Playground({ embeddedLevel }: { embeddedLevel?: Level3D }) {
+	const [state, dispatch] = useReducer(gameReducer, embeddedLevel ?? levels2D[0], initGame);
 	const [movesText, setMovesText] = useState("");
 	const [textError, setTextError] = useState<string | null>(null);
 	const [playing, setPlaying] = useState(false);
@@ -247,6 +247,45 @@ export function Playground() {
 		dispatch({ type: "click", cell });
 	}
 
+	const board3D = state.box && (
+		<Board3D
+			// Remount per level, so the camera frames the new box.
+			key={level.id}
+			config={config}
+			box={state.box}
+			selected={selected}
+			candidates={candidates}
+			feedback={state.feedback}
+			lastStep={state.lastStep}
+			hint={state.hint}
+			focus={lesson?.focus}
+			onCellClick={onCellClick}
+			onDeselect={() => dispatch({ type: "deselect" })}
+		/>
+	);
+
+	if (embeddedLevel) {
+		return (
+			<main aria-label={level.name} className="flex h-dvh min-h-0 flex-col overflow-hidden">
+				<div className="relative min-h-0 flex-1">{board3D}</div>
+				<div className="flex shrink-0 flex-wrap items-center gap-2 border-t border-zinc-200 px-3 py-2 text-sm dark:border-zinc-800">
+					<button type="button" className={button} disabled={cursor === 0} onClick={() => dispatch({ type: "undo" })}>
+						Undo
+					</button>
+					<button type="button" className={button} disabled={cursor === moves.length} onClick={() => dispatch({ type: "redo" })}>
+						Redo
+					</button>
+					<button type="button" className={button} onClick={() => dispatch({ type: "restart" })}>
+						Reset
+					</button>
+					<span role="status" className={state.feedback?.tone === "error" ? "text-rose-600 dark:text-rose-400" : "text-zinc-500"}>
+						{state.feedback?.message ?? "Drag to rotate. Scroll to zoom. Click a cube to see its moves."}
+					</span>
+				</div>
+			</main>
+		);
+	}
+
 	const levels: readonly Level[] = levelsByMode[mode];
 
 	return (
@@ -273,20 +312,7 @@ export function Playground() {
 						onCellClick={onCellClick}
 					/>
 				) : (
-					<Board3D
-						// Remount per level, so the camera frames the new box.
-						key={level.id}
-						config={config}
-						box={state.box!}
-						selected={selected}
-						candidates={candidates}
-						feedback={state.feedback}
-						lastStep={state.lastStep}
-						hint={state.hint}
-						focus={lesson?.focus}
-						onCellClick={onCellClick}
-						onDeselect={() => dispatch({ type: "deselect" })}
-					/>
+					board3D
 				)}
 			</main>
 
