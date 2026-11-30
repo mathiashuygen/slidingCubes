@@ -1,16 +1,26 @@
 import { notFound } from "next/navigation";
 import { EmbeddedViewer } from "./EmbeddedViewer";
-import { levels3D } from "@/game/levels";
+import { type Level3D, levels3D } from "@/game/levels";
+
+const finished: Level3D = {
+	mode: "3d",
+	id: "finished",
+	name: "Finished configuration",
+	description: "Every occupied cell has a filled box back to the origin.",
+	start: [[0, 0, 0], [0, 0, 1], [0, 0, 2], [1, 0, 0], [1, 0, 1], [0, 1, 0]],
+};
+
+const examples = [...levels3D, finished];
 
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-	return levels3D.map(({ id }) => ({ level: id }));
+	return examples.map(({ id }) => ({ level: id }));
 }
 
 export default async function ViewerPage({ params }: { params: Promise<{ level: string }> }) {
 	const { level } = await params;
-	const example = levels3D.find(({ id }) => id === level);
+	const example = examples.find(({ id }) => id === level);
 	if (!example) notFound();
 
 	return <EmbeddedViewer level={example} />;
