@@ -28,8 +28,11 @@
   <h2>Table of Contents</h2>
   <ol>
     <li><a href="#/ProblemDefinition">The sliding-cube model</a></li>
-    <li><a href="#/operations">Compaction operations</a></li>
-    <li><a href="#/thin-bridge">The thin bridge example</a></li>
+    <li><a href="#/AlgorithmFoundations">Algorithm Foundations</a></li>
+    <li><a href="#/operations">The Algorithm's Operations</a></li>
+    <li><a href="#/thin-bridge">Proving the Upper Bound</a></li>
+    <li><a href="#/ProblemDefinition">A Counter Example</a></li>
+
   </ol>
 </section>
 <section id="ProblemDefinition">
@@ -37,6 +40,7 @@
   <iframe
     title="Configuration Viewer"
     data-src="http://localhost:3000/viewer/scattered"
+    data-preload
     style="display: block; width: 100%; height: 520px; border: 0;">
   </iframe>
 </section>
@@ -49,6 +53,7 @@
       <iframe
         title="Interactive finished cube configuration"
         data-src="http://localhost:3000/viewer/finished"
+        data-preload    
         style="display: block; width: 100%; height: 440px; border: 0;">
       </iframe>
     </section>
@@ -56,6 +61,15 @@
 
 
 <section id="claims-algorithm-bounds">
+          <h2 style="
+  position: relative;
+  top: -48px;
+  margin: 0 0 0.65em;
+  padding-inline-start: 20px;
+  text-align: left;
+">
+  The paper provides:
+</h2>
   <div style="
     display: grid;
     grid-template-columns: 1fr 1fr 1.2fr;
@@ -93,6 +107,11 @@
     </div>
   </div>
 </section>
+
+<section id="AlgorithmFoundations">
+  <h2>Algorithm Foundations</h2>
+</section>
+
 
 <section id="potential-and-connectivity" style="text-align: left;">
   <h2 style="margin: 0 0 0.6em; font-size: 1.3em;">
@@ -161,6 +180,7 @@
       <h3 style="margin: 0 0 8px; font-size: 0.95em;">Slide</h3>
       <iframe title="3D cube slide"
         data-src="http://localhost:3000/report/animation/slide"
+        data-preload
         style="display: block; width: 100%; height: 310px; border: 0;"></iframe>
       <p style="margin: 10px 0 0; font-size: 0.62em;">Move one cell along two supporting cubes.</p>
     </div>
@@ -168,6 +188,7 @@
       <h3 style="margin: 0 0 8px; font-size: 0.95em;">Convex transition</h3>
       <iframe title="3D convex transition"
         data-src="http://localhost:3000/report/animation/convex"
+        data-preload
         style="display: block; width: 100%; height: 310px; border: 0;"></iframe>
       <p style="margin: 10px 0 0; font-size: 0.62em;">Move around one supporting cube through an empty corner.</p>
     </div>
@@ -192,6 +213,7 @@
       <iframe
         title="[a] Lower the head"
         data-src="http://localhost:3000/report/animation/a"
+        data-preload        
         style="display: block; width: 100%; height: 220px; border: 0;">
       </iframe>
     </div>
@@ -201,6 +223,7 @@
       <iframe
         title="[b] Open a gap and lower a cube"
         data-src="http://localhost:3000/report/animation/b"
+        data-preload
         style="display: block; width: 100%; height: 220px; border: 0;">
       </iframe>
     </div>
@@ -210,6 +233,7 @@
       <iframe
         title="[c] Slide the base down"
         data-src="http://localhost:3000/report/animation/c"
+        data-preload
         style="display: block; width: 100%; height: 220px; border: 0;">
       </iframe>
     </div>
@@ -219,6 +243,7 @@
       <iframe
         title="[d] Rotate the base down"
         data-src="http://localhost:3000/report/animation/d"
+        data-preload
         style="display: block; width: 100%; height: 220px; border: 0;">
       </iframe>
     </div>
