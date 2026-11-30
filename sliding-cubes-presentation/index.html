@@ -276,22 +276,77 @@
         </p>
       </section>
 
-<section id="potential-reduction">
-  <h2 style="margin: 0 0 0.45em; font-size: 1.3em;">[f] Potential Reduction</h2>
+      <section id="low-component-move">
+        <h2 style="margin: 0 0 0.45em; font-size: 1.3em;">[g] Move a Cube on the Floor</h2>
+        <iframe
+          title="Operation [g] — Move a cube in a clear floor component"
+          data-src="http://localhost:3000/report/animation/g?preload=1"
+          data-preload
+          style="display: block; width: 100%; max-width: 860px; height: 380px; margin: 0 auto; border: 0;">
+        </iframe>
+        <p style="margin: 0.45em 0 0; font-size: 0.72em;">
+          Make one legal move within the box that lowers the potential.
+        </p>
+        <aside class="notes">
+          The amber floor component is clear. It excludes the origin, removing it
+          leaves the rest connected, and it touches a non-cut pillar in that remainder.
+          That pillar is its clearing pillar.
+        </aside>
+      </section>
 
-  <iframe
-    title="Operation [f] — Potential reduction"
-    data-src="http://localhost:3000/report/animation/f?preload=1"
-    data-preload
-    style="display: block; width: 100%; max-width: 860px; height: 420px; margin: 0 auto; border: 0;">
-  </iframe>
+      <section id="small-floor-components">
+        <h2 style="margin: 0 0 0.25em; font-size: 1.3em;">Small Floor Components [h–i]</h2>
+        <p style="margin: 0 0 0.8em; font-size: 0.68em;">
+          When [a–g] are exhausted and the floor component has too few cubes to reach the origin.
+        </p>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px;">
+          <div>
+            <h3 style="margin: 0 0 8px; font-size: 0.68em;">[h] Move the cube below the pillar</h3>
+            <iframe
+              title="Operation [h] — Move the cube below the clearing pillar"
+              data-src="http://localhost:3000/report/animation/h?preload=1"
+              data-preload
+              style="display: block; width: 100%; height: 300px; border: 0;">
+            </iframe>
+            <p style="margin: 0.6em 0 0; font-size: 0.62em;">
+              With neighbors at \(z=1\), route the floor cube via \(z=-1\).
+            </p>
+          </div>
+          <div>
+            <h3 style="margin: 0 0 8px; font-size: 0.68em;">[i] Shove the lower part of the pillar</h3>
+            <iframe
+              title="Operation [i] — Short clearing-pillar shove"
+              data-src="http://localhost:3000/report/animation/i?preload=1"
+              data-preload
+              style="display: block; width: 100%; height: 300px; border: 0;">
+            </iframe>
+            <p style="margin: 0.6em 0 0; font-size: 0.62em;">
+              The neighboring cells at \(z=1\) are empty. This example shows a short shove.
+            </p>
+          </div>
+        </div>
+        <aside class="notes">
+          In [h], make the floor cube non-cut first if needed. In the zipper version
+          of [i], gather helpers from the low component and return them after the shove.
+        </aside>
+      </section>
 
-  <p style="margin: 0.45em 0 0; font-size: 0.72em;">
-    The top cube slides one cell toward the origin at the same height, lowering the potential.
-  </p>
-</section>
-      <section>
-          <h2>Low Component Operations ([g-j])</h2>
+      <section id="low-strip">
+        <h2 style="margin: 0 0 0.45em; font-size: 1.3em;">[j] Move an Endpoint of a Strip</h2>
+        <iframe
+          title="Operation [j] — Top-down example of moving a strip endpoint"
+          data-src="http://localhost:3000/report/animation/j?preload=1"
+          data-preload
+          style="display: block; width: 100%; max-width: 860px; height: 380px; margin: 0 auto; border: 0;">
+        </iframe>
+        <p style="margin: 0.45em 0 0; font-size: 0.72em;">
+          The red cube stays pinned. The right endpoint goes around the \(y=0\) strip to its left.
+        </p>
+        <aside class="notes">
+          When the floor component has enough cubes to reach the origin, work on
+          the floor in 2D and pin the cube beneath the clearing pillar. The amber
+          strip lies at y = 0, and the moving cube travels through y = −1.
+        </aside>
       </section>
 
 
@@ -304,24 +359,12 @@
           <h2>The Thin Bridge Counter Example</h2>
       </section>
 
-
-
-
-
-
-
-
-
-
-
-
-
-      </section>
     </div>
   </div>
 
   <script src="./node_modules/reveal.js/dist/reveal.js"></script>
   <script src="./node_modules/reveal.js/dist/plugin/math.js"></script>
+  <script src="./node_modules/reveal.js/dist/plugin/notes.js"></script>
   <script>
     window.addEventListener("message", (event) => {
       if (event.data !== "animation:ready") return;
@@ -336,7 +379,7 @@
       slideNumber: true,
       transition: "none",
       katex: { local: "./node_modules/katex" },
-      plugins: [RevealMath.KaTeX],
+      plugins: [RevealMath.KaTeX, RevealNotes],
     });
   </script>
 </body>

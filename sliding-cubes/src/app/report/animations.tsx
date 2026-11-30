@@ -105,7 +105,10 @@ export function OperationAnimation({ name, label, embedded = false }: { name: Op
 		{ cells: data.highlight, color: AMBER },
 	];
 	if (embedded) {
-		return <MoveScene {...data} groups={groups} stepMs={operationStepMs(data.moves)} fill />;
+		const topDown = name === "j";
+		// The cubes above the floor would hide the pinned cube from overhead.
+		const start = topDown ? data.start.filter(([, , z]) => z === 0) : data.start;
+		return <MoveScene {...data} start={start} groups={groups} stepMs={operationStepMs(data.moves)} fill topDown={topDown} />;
 	}
 	return <MovePlayer {...data} groups={groups} label={label}
 		caption={`${data.name} · Amber marks the relevant cubes at the start. Purple marks the moving cube. Drag to rotate.`} />;
