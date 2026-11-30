@@ -6,20 +6,28 @@
   <title>Sliding Cubes</title>
   <link rel="stylesheet" href="./node_modules/reveal.js/dist/reveal.css">
   <link rel="stylesheet" href="./node_modules/reveal.js/dist/theme/dracula.css">
+    <style>
+  .reveal .slides section div :is(h3, h4) {
+    color: var(--r-link-color);
+  }
+
+  .reveal .slide-label {
+    color: var(--r-list-bullet-color);
+  }
+</style>
 </head>
 <body>
   <div class="reveal">
     <div class="slides">
       <section>
         <h1>Sliding Cubes</h1>
-        <p>Universal compaction and the thin bridge example</p>
+        <p>Universal Compaction</p>
       </section>
 
       <section id="contents">
   <h2>Table of Contents</h2>
   <ol>
     <li><a href="#/ProblemDefinition">The sliding-cube model</a></li>
-    <li><a href="#/finished-configuration">Finished configurations</a></li>
     <li><a href="#/operations">Compaction operations</a></li>
     <li><a href="#/thin-bridge">The thin bridge example</a></li>
   </ol>
@@ -50,41 +58,156 @@
 <section id="claims-algorithm-bounds">
   <div style="
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: 1fr 1fr 1.2fr;
     width: 100%;
-    text-align: center;
+    margin-inline: auto;
+    text-align: left;
+    line-height: 1.35;
   ">
-    <div style="padding: 0 16px;">
-      <h3 style="margin: 0 0 0.5em; font-size: 1.1em;">1 Claims</h3>
-      <p style="margin: 0; font-size: 0.95em;">
-        What does the paper claim?
+    <div style="padding: 0 20px;">
+      <h3 style="margin: 0 0 0.55em; font-size: 1em;">1 Claims</h3>
+      <p style="margin: 0; font-size: 0.78em;">
+        Universal in-place compaction with a tighter move bound.
       </p>
     </div>
 
-    <div style="padding: 0 16px; border-inline-start: 2px solid currentColor;">
-      <h3 style="margin: 0 0 0.5em; font-size: 1.1em;">2 Algorithm</h3>
-      <p style="margin: 0; font-size: 0.95em;">
-        What does the algorithm do?
+    <div style="padding: 0 20px; border-inline-start: 1px solid currentColor;">
+      <h3 style="margin: 0 0 0.55em; font-size: 1em;">2 Algorithm</h3>
+      <p style="margin: 0; font-size: 0.78em;">
+        Apply local operations to reach a finished configuration.
       </p>
     </div>
 
-    <div style="padding: 0 16px; border-inline-start: 2px solid currentColor;">
-      <h3 style="margin: 0 0 0.5em; font-size: 1.1em;">3 Bounds</h3>
-      <p style="margin: 0; font-size: 0.95em;">
-        What are the running-time bounds?
-      </p>
+    <div style="padding: 0 20px; border-inline-start: 1px solid currentColor;">
+      <h3 style="margin: 0 0 0.55em; font-size: 1em;">3 Move bounds</h3>
+
+      <p style="margin: 0 0 0.2em; font-size: 0.65em;">Sliding Cubes paper</p>
+      <div style="font-size: 0.75em; margin-bottom: 0.6em;">
+        \(O\!\left(\sum_i (x_i + y_i + z_i)\right)\)
+      </div>
+
+      <p style="margin: 0 0 0.2em; font-size: 0.65em;">Abel et al.</p>
+      <div style="font-size: 0.75em;">
+        \(O\!\left(n(wd + h)\right)\)
+      </div>
     </div>
   </div>
 </section>
 
+<section id="potential-and-connectivity" style="text-align: left;">
+  <h2 style="margin: 0 0 0.6em; font-size: 1.3em;">
+    Potential and connectivity
+  </h2>
+
+  <div style="
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+    font-size: 0.64em;
+    line-height: 1.35;
+  ">
+    <div>
+      <h3 style="margin: 0 0 0.55em; font-size: 1.2em;">
+        Potential function
+      </h3>
+
+      <p style="margin: 0 0 0.5em;">
+        For cubes \(c=(x_c,y_c,z_c)\) in configuration \(C\),
+      </p>
+      <p style="margin: 0 0 0.65em;">
+        \(\Pi(C)=\sum_{c\in C} w_c(x_c+2y_c+4z_c)\)
+      </p>
+      <div style="margin: 0 0 0.65em;">
+        \(
+          w_c =
+          \begin{cases}
+            17 & z_c \ge 2,\\
+            16 & z_c = 1,\\
+            1+\min(y_c,2) & z_c = 0.
+          \end{cases}
+        \)
+      </div>
+      <p style="margin: 0;">Each operation lowers \(\Pi(C)\).</p>
+    </div>
+
+    <div style="border-inline-start: 1px solid currentColor; padding-inline-start: 24px;">
+      <h3 style="margin: 0 0 0.55em; font-size: 1.2em;">
+        Non-cut cubes
+      </h3>
+
+      <p style="margin: 0 0 0.55em;">
+        In \(G_C\), vertices are cubes and edges represent shared faces.
+      </p>
+      <p style="margin: 0 0 0.55em;">
+        Cube \(c\) is <strong>non-cut</strong> if
+        \(G_C \setminus \{c\}\) stays connected.
+      </p>
+
+      <p style="margin: 0 0 0.55em; text-align: center; font-size: 1.2em;">
+        \(A \;—\; \boxed{B} \;—\; C\)
+      </p>
+
+      <p style="margin: 0 0 0.3em;">Remove \(B\) → \(A\) and \(C\) are disconnected.</p>
+      <p style="margin: 0 0 0.55em;">Remove \(A\) → \(B\) and \(C\) stay connected.</p>
+      <p style="margin: 0;">Only non-cut cubes can move.</p>
+    </div>
+  </div>
+</section>
 
 <section>
-        <h3>Algorithm beginnins: potential function and non-cut cubes</h3>
-      </section>
+  <h2>Slides and Convex Transitions</h2>
+</section>
 
-      <section>
+<section>
         <h2>Z-reductions ([a-e])</h2>
       </section>
+<section id="z-reductions">
+  <h2 style="margin: 0 0 0.45em; font-size: 1.3em;">
+    Local Z-reductions [a–d]
+  </h2>
+
+  <div style="
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 24px;
+  ">
+    <div>
+      <h3 style="margin: 0 0 6px; font-size: 0.68em;">[a] Lower the head</h3>
+      <iframe
+        title="[a] Lower the head"
+        data-src="http://localhost:3000/report/animation/a"
+        style="display: block; width: 100%; height: 220px; border: 0;">
+      </iframe>
+    </div>
+
+    <div>
+      <h3 style="margin: 0 0 6px; font-size: 0.68em;">[b] Open a gap and lower a cube</h3>
+      <iframe
+        title="[b] Open a gap and lower a cube"
+        data-src="http://localhost:3000/report/animation/b"
+        style="display: block; width: 100%; height: 220px; border: 0;">
+      </iframe>
+    </div>
+
+    <div>
+      <h3 style="margin: 0 0 6px; font-size: 0.68em;">[c] Slide the base down</h3>
+      <iframe
+        title="[c] Slide the base down"
+        data-src="http://localhost:3000/report/animation/c"
+        style="display: block; width: 100%; height: 220px; border: 0;">
+      </iframe>
+    </div>
+
+    <div>
+      <h3 style="margin: 0 0 6px; font-size: 0.68em;">[d] Rotate the base down</h3>
+      <iframe
+        title="[d] Rotate the base down"
+        data-src="http://localhost:3000/report/animation/d"
+        style="display: block; width: 100%; height: 220px; border: 0;">
+      </iframe>
+    </div>
+  </div>
+</section>
 
       <section>
           <h2>[e]: Pillar shove</h2>
