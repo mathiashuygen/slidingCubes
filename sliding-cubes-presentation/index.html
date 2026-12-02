@@ -299,8 +299,8 @@
         <p style="margin: 0 0 0.8em; font-size: 0.68em;">
           When [a–g] are exhausted and the floor component has too few cubes to reach the origin.
         </p>
-        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px;">
-          <div>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px;">
+          <div style="display: grid; grid-row: span 3; grid-template-rows: subgrid;">
             <h3 style="margin: 0 0 8px; font-size: 0.68em;">[h] Move the cube below the pillar</h3>
             <iframe
               title="Operation [h] — Move the cube below the clearing pillar"
@@ -312,7 +312,7 @@
               With neighbors at \(z=1\), route the floor cube via \(z=-1\).
             </p>
           </div>
-          <div>
+          <div style="display: grid; grid-row: span 3; grid-template-rows: subgrid;">
             <h3 style="margin: 0 0 8px; font-size: 0.68em;">[i] Shove the lower part of the pillar</h3>
             <iframe
               title="Operation [i] — Short clearing-pillar shove"
