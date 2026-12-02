@@ -130,7 +130,7 @@ function MovePlayer({ start, moves, box, groups, label, caption, flat = false, s
 	);
 }
 
-function SquarePlayback({ start, moves, stepMs }: { start: Cell[]; moves: Move[]; stepMs: number }) {
+function SquarePlayback({ start, moves, stepMs, fill = false }: { start: Cell[]; moves: Move[]; stepMs: number; fill?: boolean }) {
 	const frames = useMemo(() => {
 		const config = new Configuration(start);
 		return [config.clone(), ...moves.map((move) => {
@@ -147,7 +147,7 @@ function SquarePlayback({ start, moves, stepMs }: { start: Cell[]; moves: Move[]
 	}, [step, frames.length, moves.length, stepMs]);
 
 	return (
-		<div className="h-64 w-full overflow-hidden rounded-md">
+		<div className={`w-full overflow-hidden ${fill ? "h-full" : "h-64 rounded-md"}`}>
 			<Board2D showAxes config={frames[step]} start={frames[0]} target={frames[frames.length - 1]}
 				selected={null} destinations={[]} feedback={null}
 				lastStep={step > 0 ? { move: moves[step - 1], id: step } : null} />
@@ -170,9 +170,12 @@ function primitiveData({ support, move }: (typeof primitives)[number], flat: boo
 	return { start, moves: [mapped], groups: [{ cells: [mapped.from], color: AMBER }], box };
 }
 
-export function PrimitiveAnimation({ name }: { name: "slide" | "convex" }) {
+export function PrimitiveAnimation({ name, flat = false }: { name: "slide" | "convex"; flat?: boolean }) {
 	const primitive = primitives.find(({ id }) => id === name)!;
-	return <MoveScene {...primitiveData(primitive, false)} stepMs={850} fill />;
+	const data = primitiveData(primitive, flat);
+	return flat
+		? <SquarePlayback {...data} stepMs={850} fill />
+		: <MoveScene {...data} stepMs={850} fill />;
 }
 
 export function TransitionAnimations() {

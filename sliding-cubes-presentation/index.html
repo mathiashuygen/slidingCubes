@@ -32,6 +32,7 @@
     <li><a href="#/operations">The Algorithm's Operations</a></li>
     <li><a href="#/move-count-bounds">Upper bound on moves</a></li>
     <li><a href="#/thin-bridge">The thin bridge</a></li>
+    <li><a href="#/sliding-squares">2D sliding squares</a></li>
 
   </ol>
 </section>
@@ -408,6 +409,56 @@
           The game uses a short shove as a fallback. On long pillars that construction can
           take quadratic moves, so it leaves the linear cost of the long shove unresolved here.
           Source: Peters et al., pp. 805–806, Figure 3[e].
+        </aside>
+      </section>
+
+      <section id="sliding-squares">
+        <h2 style="margin: 0 0 0.4em; font-size: 1.3em;">2D Sliding Squares</h2>
+        <p style="margin: 0 0 0.65em; font-size: 0.74em;">
+          Reconfigure a connected start shape into a specified target shape.
+        </p>
+
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px;">
+          <div>
+            <h3 style="margin: 0 0 8px; font-size: 0.85em;">Slide</h3>
+            <iframe
+              title="2D square slide"
+              data-src="http://localhost:3000/report/animation/slide-2d"
+              style="display: block; width: 100%; height: 245px; border: 0;">
+            </iframe>
+            <p style="margin: 0.45em 0 0; font-size: 0.65em;">Move one cell along two supporting squares.</p>
+          </div>
+          <div>
+            <h3 style="margin: 0 0 8px; font-size: 0.85em;">Convex transition</h3>
+            <iframe
+              title="2D square convex transition"
+              data-src="http://localhost:3000/report/animation/convex-2d"
+              style="display: block; width: 100%; height: 245px; border: 0;">
+            </iframe>
+            <p style="margin: 0.45em 0 0; font-size: 0.65em;">Move around one square through an empty corner.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="sliding-squares-solver">
+        <h2 style="margin: 0 0 0.55em; font-size: 1.3em;">2D Solver and Move Bounds</h2>
+        <p style="margin: 0 0 0.4em; font-size: 0.72em;">Dumitrescu–Pach reconfiguration via horizontal chains</p>
+        <div style="font-size: 0.82em;">
+          \[
+            A \xrightarrow{\text{grow a chain}} L_A
+              \xrightarrow{\text{translate}} L_B
+              \xrightarrow{\text{reverse chain construction}} B
+          \]
+        </div>
+        <div style="max-width: 800px; margin: 0.55em auto 0; text-align: left; font-size: 0.72em;">
+          <p>Our solver builds both chains and shifts the start chain one row or column at a time.</p>
+          <p>Each shape-to-chain conversion takes fewer than \(2n^3\) moves. The full sequence takes fewer than \(4n^3\) moves plus the moves needed to translate the chain.</p>
+        </div>
+        <aside class="notes">
+          Here n is the number of squares in each shape. The proof grows the chain in
+          n − 1 iterations. Each iteration takes O(n) steps and each step uses at most
+          n moves. The translation cost depends on the distance between the two chains.
+          Source: Dumitrescu and Pach, Pushing squares around, Section 3.
         </aside>
       </section>
 
