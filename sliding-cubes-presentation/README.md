@@ -16,10 +16,13 @@ Use the repository's `presentation` branch. Run the following in two separate te
 ```sh
 cd sliding-cubes
 npm ci
-npm run dev -- --port 3000 --hostname localhost
+npm run build
+npx --yes serve@14.2.6 out --listen tcp://localhost:3000 --no-port-switching
 ```
 
-Wait for the app to report that it is ready at [http://localhost:3000](http://localhost:3000).
+Wait for the production export to be served at [http://localhost:3000](http://localhost:3000). If a development server is already on that port, stop it first. The static export keeps the Next.js development badge out of embedded demos. Rebuild after changing the game or viewer code.
+
+If the first build stops at a Next.js version notice that says to retry the command, run `npm run build` again before starting the server.
 
 **Terminal 2 — Reveal.js deck**
 
