@@ -7,6 +7,12 @@ import type { Feedback } from "@/game/gameState";
 const PADDING = 2;
 const STEP_MS = 260;
 
+interface AnimatedStep {
+	move: Move;
+	id: number;
+	maxDurationMs?: number;
+}
+
 interface Board2DProps {
 	showAxes?: boolean;
 	config: Configuration;
@@ -15,7 +21,7 @@ interface Board2DProps {
 	selected: Cell | null;
 	destinations: CheckedMove[];
 	feedback: Feedback | null;
-	lastStep: { move: Move; id: number } | null;
+	lastStep: AnimatedStep | null;
 	/** A suggested move, whose destination is marked. */
 	hint?: Move | null;
 	/** Cells to outline together, e.g. the 2×2 square a tutorial lesson is about. */
@@ -189,7 +195,7 @@ interface SquareProps {
 	cell: Cell;
 	selected: boolean;
 	/** Set when this square just arrived here, to animate the move. */
-	step: { move: Move; id: number } | null;
+	step: AnimatedStep | null;
 	config: Configuration;
 }
 
@@ -211,7 +217,8 @@ function Square({ cell, selected, step, config }: SquareProps) {
 		const clearance = corners.find((c) => !config.has(c));
 		if (isConvex && clearance) frames.push({ transform: offset(clearance) });
 		frames.push({ transform: "translate(0px, 0px)" });
-		ref.current.animate(frames, { duration: STEP_MS, easing: "ease-in-out" });
+		const duration = Math.min(STEP_MS, step.maxDurationMs ?? STEP_MS);
+		ref.current.animate(frames, { duration, easing: "ease-in-out" });
 		// Only a new step should animate, not other re-renders.
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [step?.id]);

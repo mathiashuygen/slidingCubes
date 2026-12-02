@@ -150,11 +150,11 @@ export function ChainPrincipleAnimation() {
 		return { start: start.toArray(), moves, stages };
 	}, []);
 
-	return <SquarePlayback {...demo} stepMs={320} fill />;
+	return <SquarePlayback {...demo} stepMs={160} pauseMs={950} fill />;
 }
 
-function SquarePlayback({ start, moves, stepMs, fill = false, stages }: {
-	start: Cell[]; moves: Move[]; stepMs: number; fill?: boolean; stages?: PlaybackStage[];
+function SquarePlayback({ start, moves, stepMs, pauseMs = 1600, fill = false, stages }: {
+	start: Cell[]; moves: Move[]; stepMs: number; pauseMs?: number; fill?: boolean; stages?: PlaybackStage[];
 }) {
 	const frames = useMemo(() => {
 		const config = new Configuration(start);
@@ -172,10 +172,10 @@ function SquarePlayback({ start, moves, stepMs, fill = false, stages }: {
 	useEffect(() => {
 		if (moves.length === 0 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 		const pause = step === moves.length || stages?.some(({ start }) => start === step);
-		const delay = pause ? 1600 : stepMs;
+		const delay = pause ? pauseMs : stepMs;
 		const timer = window.setTimeout(() => setStep((step + 1) % frames.length), delay);
 		return () => window.clearTimeout(timer);
-	}, [step, frames.length, moves.length, stepMs, stages]);
+	}, [step, frames.length, moves.length, stepMs, pauseMs, stages]);
 
 	return (
 		<div className={`flex w-full flex-col overflow-hidden ${fill ? "h-full" : "h-64 rounded-md"}`}>
@@ -183,7 +183,7 @@ function SquarePlayback({ start, moves, stepMs, fill = false, stages }: {
 			<div className="min-h-0 flex-1">
 				<Board2D showAxes config={frames[step]} start={framing} target={frames[frames.length - 1]}
 					selected={null} destinations={[]} feedback={null}
-					lastStep={step > 0 ? { move: moves[step - 1], id: step } : null} />
+					lastStep={step > 0 ? { move: moves[step - 1], id: step, maxDurationMs: stepMs } : null} />
 			</div>
 		</div>
 	);
