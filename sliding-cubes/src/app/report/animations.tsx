@@ -5,7 +5,8 @@ import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { type Box, type Cell, Configuration, type Move, applyMove, checkMove, rules2D, rules3D } from "@/engine";
 import { Board2D } from "@/components/Board2D";
 import { MoveRecorder } from "@/solvers/common";
-import { relocateChain } from "@/solvers/dumitrescuPach";
+import { levels2D, toConfiguration } from "@/game/levels";
+import { relocateChain, solve2D } from "@/solvers/dumitrescuPach";
 import { firstCompactionOperation } from "@/solvers/peters";
 import type { ColorGroup } from "./MoveScene";
 import { type OperationDemoName, operationDemo } from "./operationDemos";
@@ -130,7 +131,31 @@ function MovePlayer({ start, moves, box, groups, label, caption, flat = false, s
 	);
 }
 
-function SquarePlayback({ start, moves, stepMs, fill = false }: { start: Cell[]; moves: Move[]; stepMs: number; fill?: boolean }) {
+interface PlaybackStage {
+	start: number;
+	label: string;
+}
+
+export function ChainPrincipleAnimation() {
+	const demo = useMemo(() => {
+		const level = levels2D.find(({ id }) => id === "ring")!;
+		const start = toConfiguration(level.start);
+		const { moves, phases } = solve2D(start, toConfiguration(level.target));
+		const translate = phases.find(({ name }) => name === "Relocate chain");
+		const rebuild = phases.find(({ name }) => name.startsWith("Chain → target"));
+		const stages: PlaybackStage[] = [{ start: 0, label: "Grow the horizontal chain" }];
+		if (translate) stages.push({ start: translate.start, label: "Shift the chain into position" });
+		if (rebuild) stages.push({ start: rebuild.start, label: "Rebuild the target shape" });
+		stages.push({ start: moves.length, label: "Target reached" });
+		return { start: start.toArray(), moves, stages };
+	}, []);
+
+	return <SquarePlayback {...demo} stepMs={320} fill />;
+}
+
+function SquarePlayback({ start, moves, stepMs, fill = false, stages }: {
+	start: Cell[]; moves: Move[]; stepMs: number; fill?: boolean; stages?: PlaybackStage[];
+}) {
 	const frames = useMemo(() => {
 		const config = new Configuration(start);
 		return [config.clone(), ...moves.map((move) => {
@@ -138,19 +163,28 @@ function SquarePlayback({ start, moves, stepMs, fill = false }: { start: Cell[];
 			return config.clone();
 		})];
 	}, [start, moves]);
+	// Keep the full route in view while the chain grows and shifts.
+	const framing = useMemo(() => stages
+		? new Configuration([...start, ...moves.map(({ to }) => to)])
+		: frames[0], [start, moves, stages, frames]);
 	const [step, setStep] = useState(0);
+	const stage = stages?.findLast(({ start }) => start <= step);
 	useEffect(() => {
 		if (moves.length === 0 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-		const delay = step === moves.length ? 1600 : stepMs;
+		const pause = step === moves.length || stages?.some(({ start }) => start === step);
+		const delay = pause ? 1600 : stepMs;
 		const timer = window.setTimeout(() => setStep((step + 1) % frames.length), delay);
 		return () => window.clearTimeout(timer);
-	}, [step, frames.length, moves.length, stepMs]);
+	}, [step, frames.length, moves.length, stepMs, stages]);
 
 	return (
-		<div className={`w-full overflow-hidden ${fill ? "h-full" : "h-64 rounded-md"}`}>
-			<Board2D showAxes config={frames[step]} start={frames[0]} target={frames[frames.length - 1]}
-				selected={null} destinations={[]} feedback={null}
-				lastStep={step > 0 ? { move: moves[step - 1], id: step } : null} />
+		<div className={`flex w-full flex-col overflow-hidden ${fill ? "h-full" : "h-64 rounded-md"}`}>
+			{stage && <p className="shrink-0 pt-3 text-center text-xl font-semibold">{stage.label}</p>}
+			<div className="min-h-0 flex-1">
+				<Board2D showAxes config={frames[step]} start={framing} target={frames[frames.length - 1]}
+					selected={null} destinations={[]} feedback={null}
+					lastStep={step > 0 ? { move: moves[step - 1], id: step } : null} />
+			</div>
 		</div>
 	);
 }
