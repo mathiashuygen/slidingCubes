@@ -30,7 +30,7 @@
     <li><a href="#/ProblemDefinition">The sliding-cube model</a></li>
     <li><a href="#/AlgorithmFoundations">Algorithm Foundations</a></li>
     <li><a href="#/operations">The Algorithm's Operations</a></li>
-    <li><a href="#/move-count-bounds">Move-count bounds</a></li>
+    <li><a href="#/move-count-bounds">Worst-case compaction</a></li>
     <li><a href="#/ProblemDefinition">A Counter Example</a></li>
 
   </ol>
@@ -351,36 +351,32 @@
 
 
       <section id="move-count-bounds">
-        <h2 style="margin: 0 0 0.3em; font-size: 1.3em;">Why the Move Bound Is Tight</h2>
-        <p style="margin: 0 0 0.75em; font-size: 0.72em;">
-          \(S=\sum_{c\in C_{\mathrm{in}}}(x_c+y_c+z_c)\), measured from the input box’s minimum corner.
+        <h2 style="margin: 0 0 0.45em; font-size: 1.3em;">Worst-Case Compaction</h2>
+        <p style="margin: 0 0 0.8em; font-size: 0.78em;">
+          An \(n\)-cube path from the origin to the opposite corner of a cubic box.
         </p>
 
-        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; text-align: left; font-size: 0.62em;">
-          <div>
-            <h3 style="margin: 0 0 0.5em; font-size: 1.25em;">Upper bound · Any input</h3>
-            <p>Each operation uses at most \(k\) moves per unit of potential it removes, for a fixed \(k\).</p>
-            <p>\(\displaystyle M \le k\sum_t(\Pi_t-\Pi_{t+1})
-              = k(\Pi_0-\Pi_{\mathrm{end}})\)</p>
-            <p>Since \(\Pi_{\mathrm{end}}\ge 0\) and \(\Pi_0\le 68S\), the total is <strong>\(O(S)\) moves</strong>.</p>
-          </div>
-
-          <div style="border-inline-start: 1px solid currentColor; padding-inline-start: 24px;">
-            <h3 style="margin: 0 0 0.5em; font-size: 1.25em;">Lower bound · A corner-to-corner path</h3>
-            <p>Start with a monotone path across a \(w\times w\times w\) box, with \(n=3w-2\) cubes.</p>
-            <p>A finished cube needs \((x+1)(y+1)(z+1)\le n\). So each of the \(\Theta(n)\) cubes near the far corner must change some coordinate by \(\Omega(n)\).</p>
-            <p>One move changes one cube by at most one cell per axis. That forces <strong>\(\Omega(n^2)\) moves</strong>. On this path, \(S=0+1+\cdots+(n-1)=\Theta(n^2)\).</p>
-          </div>
+        <div style="max-width: 780px; margin: 0 auto; text-align: left; font-size: 0.7em;">
+          <p>Near the far corner, <strong>\(\Theta(n)\) cubes</strong> start far from all finished positions.</p>
+          <p>Each of those cubes must travel <strong>\(\Omega(n)\) cells along some axis</strong>. One move changes that coordinate by at most one.</p>
         </div>
 
+        <p style="margin: 0.85em 0 0.25em; font-size: 0.93em;">
+          <strong>\(\Theta(n^2)\) moves in the worst case</strong>
+        </p>
+        <p style="margin: 0; font-size: 0.7em;">
+          On this path, \(S=\sum_c(x_c+y_c+z_c)=0+1+\cdots+(n-1)=\Theta(n^2)\).
+        </p>
+
         <aside class="notes">
-          The total counts elementary moves. The paper analyzes the time to find the next operation separately.
-          The potential bound follows from w_c at most 17 and x + 2y + 4z at most 4(x + y + z).
-          In the lower bound, a cube in a finished configuration forces its entire box back to the origin
-          to be filled. At least one coordinate must therefore be at most the cube root of n minus one.
-          The last floor(w/2) cubes on the path have all three coordinates at least floor(w/2).
-          Their coordinate sums along the full path are 0, 1, …, n − 1, so S = n(n − 1)/2.
-          Source: Peters et al., Running time, pp. 815–816.
+          Follow a monotone path in a w × w × w box, so n = 3w − 2.
+          In a finished configuration, a cube at (x, y, z) requires every cell in its box
+          back to the origin to be occupied. Thus (x + 1)(y + 1)(z + 1) ≤ n, and at least
+          one coordinate is at most the cube root of n minus one. The last floor(w/2)
+          cubes on the input path start at least floor(w/2) away from each coordinate
+          plane. Each of these cubes must move a linear distance, and each elementary
+          move moves only one cube. This gives a quadratic lower bound on this family,
+          matching the paper’s O(S) move guarantee. Source: Peters et al., pp. 815–816.
         </aside>
       </section>
 
