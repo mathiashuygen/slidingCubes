@@ -31,7 +31,7 @@
     <li><a href="#/AlgorithmFoundations">Algorithm Foundations</a></li>
     <li><a href="#/operations">The Algorithm's Operations</a></li>
     <li><a href="#/move-count-bounds">Upper bound on moves</a></li>
-    <li><a href="#/ProblemDefinition">A Counter Example</a></li>
+    <li><a href="#/thin-bridge">The thin bridge</a></li>
 
   </ol>
 </section>
@@ -384,8 +384,32 @@
       </section>
 
 
-      <section>
-          <h2>The Thin Bridge Counter Example</h2>
+      <section id="thin-bridge">
+        <h2 style="margin: 0 0 0.45em; font-size: 1.3em;">The Thin Bridge</h2>
+        <div style="display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 24px; align-items: center;">
+          <div>
+            <iframe
+              title="Interactive 3D view of the 19-cube thin bridge"
+              data-src="http://localhost:3000/viewer/zipper-thin-bridge"
+              data-preload
+              style="display: block; width: 100%; height: 380px; border: 0;">
+            </iframe>
+            <p style="margin: 0.4em 0 0; font-size: 0.56em;">Drag to rotate the configuration.</p>
+          </div>
+          <div style="text-align: left; font-size: 0.64em;">
+            <h3 style="margin: 0 0 0.5em; font-size: 1.25em;">Where operation [e] gets stuck</h3>
+            <p>Two nine-cube pillars share a single connecting cube. The original box is one cube thick.</p>
+            <p>Figure 3[e] places two helper cubes in a third column at once. For either pillar, that column lies outside the box.</p>
+            <p>The in-place rule allows only one cube outside the box at a time, so the illustrated long shove gets blocked.</p>
+          </div>
+        </div>
+        <aside class="notes">
+          Either pillar can be shoved toward the middle column under the stated geometric
+          conditions for the long shove. The obstruction is in the illustrated move sequence.
+          The game uses a short shove as a fallback. On long pillars that construction can
+          take quadratic moves, so it leaves the linear cost of the long shove unresolved here.
+          Source: Peters et al., pp. 805–806, Figure 3[e].
+        </aside>
       </section>
 
     </div>
