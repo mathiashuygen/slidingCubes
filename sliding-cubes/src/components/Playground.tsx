@@ -251,6 +251,7 @@ export function Playground({ embeddedLevel }: { embeddedLevel?: Level3D }) {
 		<Board3D
 			// Remount per level, so the camera frames the new box.
 			key={level.id}
+			fieldOfView={embeddedLevel?.id === "zipper-thin-bridge" ? 33 : undefined}
 			config={config}
 			box={state.box}
 			selected={selected}

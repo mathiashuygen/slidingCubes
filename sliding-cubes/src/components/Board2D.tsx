@@ -8,6 +8,7 @@ const PADDING = 2;
 const STEP_MS = 260;
 
 interface Board2DProps {
+	showAxes?: boolean;
 	config: Configuration;
 	start: Configuration;
 	target: Configuration;
@@ -26,7 +27,7 @@ interface Board2DProps {
  * SVG grid in cell units. Cell (x, y) covers [x, x + 1] × [-y - 1, -y] in SVG
  * coordinates, so y points up like in the papers.
  */
-export function Board2D({ config, start, target, selected, destinations, feedback, lastStep, hint, focus, onCellClick }: Board2DProps) {
+export function Board2D({ config, start, target, selected, destinations, feedback, lastStep, hint, focus, onCellClick, showAxes }: Board2DProps) {
 	const svgRef = useRef<SVGSVGElement>(null);
 	const [hovered, setHovered] = useState<Cell | null>(null);
 
@@ -77,6 +78,15 @@ export function Board2D({ config, start, target, selected, destinations, feedbac
 					<line key={`y${i}`} y1={-view.minY - i} y2={-view.minY - i} x1={view.minX} x2={view.maxX + 1} />
 				))}
 			</g>
+
+			{showAxes && (
+				<g fontSize={0.35} fontWeight={600} pointerEvents="none">
+					<path d={`M 0 0 H ${view.maxX + 0.35}`} stroke="#ef4444" strokeWidth={0.045} />
+					<text x={view.maxX + 0.48} y={0.12} fill="#ef4444">x</text>
+					<path d={`M 0 0 V ${-view.maxY - 0.35}`} stroke="#22c55e" strokeWidth={0.045} />
+					<text x={0} y={-view.maxY - 0.48} textAnchor="middle" fill="#22c55e">y</text>
+				</g>
+			)}
 
 			{/* Origin marker, so coordinates in move lists are easy to place. */}
 			<circle cx={0} cy={0} r={0.06} className="fill-zinc-400 dark:fill-zinc-600" />

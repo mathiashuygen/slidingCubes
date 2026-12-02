@@ -4,6 +4,7 @@ import { Edges, OrbitControls } from "@react-three/drei";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { type RefObject, useEffect, useMemo, useRef, useState } from "react";
 import { type Group, Vector3 } from "three";
+import { CoordinateAxes } from "@/components/CoordinateAxes";
 import { type Box, type Cell, Configuration, type Move, applyMove, cellKey, equals } from "@/engine";
 
 export interface ColorGroup {
@@ -132,6 +133,8 @@ export default function MoveScene(props: MoveSceneProps) {
 	}, [start, moves, box]);
 	const middle = new Vector3(...[0, 1, 2].map((i) => (extent.min[i] + extent.max[i]) / 2) as [number, number, number]);
 	const size = Math.max(...[0, 1, 2].map((i) => extent.max[i] - extent.min[i]));
+	const corner = box?.min ?? new Configuration(start).boundingBox().min;
+	const axisSize = box ? box.max.map((value, i) => value - box.min[i] + 1) : extent.max.map((value, i) => value - corner[i]);
 	const distance = size * 0.95 + 2;
 
 	// Report scenes release their offscreen contexts. Preloaded embeds keep theirs ready.
@@ -195,6 +198,7 @@ export default function MoveScene(props: MoveSceneProps) {
 							<Edges color="#10b981" />
 						</mesh>
 					)}
+					<CoordinateAxes corner={corner} size={axisSize} topDown={topDown} labelHeight={0.55} />
 					<Cubes {...props} clockRef={clockRef} playing={playing} />
 				</Canvas>
 			)}

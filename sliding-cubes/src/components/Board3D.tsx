@@ -2,9 +2,10 @@
 
 import { Edges, OrbitControls } from "@react-three/drei";
 import { Canvas, type ThreeEvent, useFrame } from "@react-three/fiber";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { CanvasTexture, DoubleSide, type Mesh, SRGBColorSpace, Vector3 } from "three";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { DoubleSide, type Mesh, Vector3 } from "three";
 import { type Box, type Cell, type Configuration, type Move, type MoveCheck, add, cellKey, equals, sub, unit } from "@/engine";
+import { CoordinateAxes, Label } from "./CoordinateAxes";
 import type { Feedback } from "@/game/gameState";
 
 const STEP_MS = 260;
@@ -30,6 +31,7 @@ export interface Candidate {
 }
 
 interface Board3DProps {
+	fieldOfView?: number;
 	config: Configuration;
 	box: Box;
 	selected: Cell | null;
@@ -65,7 +67,7 @@ export default function Board3D(props: Board3DProps) {
 		<Canvas
 			camera={{
 				up: [0, 0, 1],
-				fov: 45,
+				fov: props.fieldOfView ?? 45,
 				position: [middle.x + distance * 0.9, middle.y - distance * 1.4, middle.z + distance * 1.1],
 			}}
 			onPointerMissed={(e) => {
@@ -177,12 +179,6 @@ function Scene({
 	);
 }
 
-const AXES = [
-	{ dir: new Vector3(1, 0, 0), color: "#ef4444", label: "x" },
-	{ dir: new Vector3(0, 1, 0), color: "#22c55e", label: "y" },
-	{ dir: new Vector3(0, 0, 1), color: "#3b82f6", label: "z" },
-];
-
 /**
  * Marks the origin (the box's minimum corner) that cubes are compacted
  * towards: a labelled point, the three box walls that meet there, and
@@ -215,57 +211,8 @@ function OriginGuide({ box, size }: { box: Box; size: number[] }) {
 			</mesh>
 			<Label position={origin.clone().add(new Vector3(-0.3, -0.3, -0.35))} text={`origin (${ox}, ${oy}, ${oz})`} background="#059669" />
 
-			{AXES.map(({ dir, color, label: name }, i) => {
-				const length = size[i] + 1;
-				return (
-					<group key={name}>
-						<arrowHelper args={[dir, origin, length, color, 0.3, 0.18]} />
-						<Label position={origin.clone().addScaledVector(dir, length + 0.35)} text={name} color={color} background="rgba(255, 255, 255, 0.9)" />
-					</group>
-				);
-			})}
+			<CoordinateAxes corner={box.min} size={size} />
 		</>
-	);
-}
-
-/**
- * Text drawn on a canvas and shown as a sprite, so it always faces the camera
- * and stays readable in front of cubes.
- */
-function Label({ position, text, color = "#ffffff", background }: { position: Vector3; text: string; color?: string; background?: string }) {
-	const texture = useMemo(() => {
-		const scale = 4;
-		const font = `600 ${16 * scale}px ui-sans-serif, system-ui, sans-serif`;
-		const canvas = document.createElement("canvas");
-		const ctx = canvas.getContext("2d")!;
-		ctx.font = font;
-		const padding = background ? 7 * scale : 0;
-		canvas.width = Math.ceil(ctx.measureText(text).width) + 2 * padding;
-		canvas.height = 26 * scale;
-		if (background) {
-			ctx.fillStyle = background;
-			ctx.beginPath();
-			ctx.roundRect(0, 0, canvas.width, canvas.height, 6 * scale);
-			ctx.fill();
-		}
-		// Resizing the canvas resets its state, so set the font again.
-		ctx.font = font;
-		ctx.fillStyle = color;
-		ctx.textAlign = "center";
-		ctx.textBaseline = "middle";
-		ctx.fillText(text, canvas.width / 2, canvas.height / 2);
-		const result = new CanvasTexture(canvas);
-		result.colorSpace = SRGBColorSpace;
-		return result;
-	}, [text, color, background]);
-	useEffect(() => () => texture.dispose(), [texture]);
-
-	const height = 0.4;
-	const aspect = texture.image.width / texture.image.height;
-	return (
-		<sprite position={position} scale={[height * aspect, height, 1]} renderOrder={10} raycast={() => null}>
-			<spriteMaterial map={texture} depthTest={false} transparent toneMapped={false} />
-		</sprite>
 	);
 }
 

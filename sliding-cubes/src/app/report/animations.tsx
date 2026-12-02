@@ -148,7 +148,7 @@ function SquarePlayback({ start, moves, stepMs }: { start: Cell[]; moves: Move[]
 
 	return (
 		<div className="h-64 w-full overflow-hidden rounded-md">
-			<Board2D config={frames[step]} start={frames[0]} target={frames[frames.length - 1]}
+			<Board2D showAxes config={frames[step]} start={frames[0]} target={frames[frames.length - 1]}
 				selected={null} destinations={[]} feedback={null}
 				lastStep={step > 0 ? { move: moves[step - 1], id: step } : null} />
 		</div>
