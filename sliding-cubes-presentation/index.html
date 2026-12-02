@@ -30,7 +30,7 @@
     <li><a href="#/ProblemDefinition">The sliding-cube model</a></li>
     <li><a href="#/AlgorithmFoundations">Algorithm Foundations</a></li>
     <li><a href="#/operations">The Algorithm's Operations</a></li>
-    <li><a href="#/move-count-bounds">Worst-case compaction</a></li>
+    <li><a href="#/move-count-bounds">Upper bound on moves</a></li>
     <li><a href="#/ProblemDefinition">A Counter Example</a></li>
 
   </ol>
@@ -351,32 +351,35 @@
 
 
       <section id="move-count-bounds">
-        <h2 style="margin: 0 0 0.45em; font-size: 1.3em;">Worst-Case Compaction</h2>
-        <p style="margin: 0 0 0.8em; font-size: 0.78em;">
-          An \(n\)-cube path from the origin to the opposite corner of a cubic box.
+        <h2 style="margin: 0 0 0.45em; font-size: 1.3em;">Upper Bound on Moves</h2>
+        <p style="margin: 0 0 0.85em; font-size: 0.75em;">
+          Each operation uses at most \(k\) moves per unit of potential it removes, for a fixed \(k\).
         </p>
 
-        <div style="max-width: 780px; margin: 0 auto; text-align: left; font-size: 0.7em;">
-          <p>Near the far corner, <strong>\(\Theta(n)\) cubes</strong> start far from all finished positions.</p>
-          <p>Each of those cubes must travel <strong>\(\Omega(n)\) cells along some axis</strong>. One move changes that coordinate by at most one.</p>
+        <div style="font-size: 0.8em;">
+          \[
+            \begin{aligned}
+            M &amp;\le k\sum_t(\Pi_t-\Pi_{t+1}) \\
+              &amp;= k(\Pi_0-\Pi_{\mathrm{end}}) \le k\Pi_0
+            \end{aligned}
+          \]
         </div>
 
-        <p style="margin: 0.85em 0 0.25em; font-size: 0.93em;">
-          <strong>\(\Theta(n^2)\) moves in the worst case</strong>
+        <p style="margin: 0.8em 0 0; font-size: 0.72em;">
+          The initial potential satisfies \(\Pi_0\le 68S\), where
+          \(S=\sum_{c\in C_{\mathrm{in}}}(x_c+y_c+z_c)\).
         </p>
-        <p style="margin: 0; font-size: 0.7em;">
-          On this path, \(S=\sum_c(x_c+y_c+z_c)=0+1+\cdots+(n-1)=\Theta(n^2)\).
+        <p style="margin: 0.65em 0 0; font-size: 0.93em;">
+          <strong>\(O(S)\) elementary moves</strong>
         </p>
 
         <aside class="notes">
-          Follow a monotone path in a w × w × w box, so n = 3w − 2.
-          In a finished configuration, a cube at (x, y, z) requires every cell in its box
-          back to the origin to be occupied. Thus (x + 1)(y + 1)(z + 1) ≤ n, and at least
-          one coordinate is at most the cube root of n minus one. The last floor(w/2)
-          cubes on the input path start at least floor(w/2) away from each coordinate
-          plane. Each of these cubes must move a linear distance, and each elementary
-          move moves only one cube. This gives a quadratic lower bound on this family,
-          matching the paper’s O(S) move guarantee. Source: Peters et al., pp. 815–816.
+          Here M is the total number of elementary moves. In the sum, each intermediate
+          potential appears once with each sign, leaving the initial minus the final
+          potential. The final potential is nonnegative. Coordinates are measured from
+          the minimum corner of the original bounding box. The factor 68 comes from
+          the largest weight, 17, times the largest coordinate coefficient, 4.
+          Source: Peters et al., pp. 815–816.
         </aside>
       </section>
 
