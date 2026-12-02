@@ -4,6 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sliding Cubes</title>
+    <meta name="color-scheme" content="dark">
+<style>
+  html, body {
+    background-color: #191919;
+  }
+</style>
   <link rel="stylesheet" href="./node_modules/reveal.js/dist/reveal.css">
   <link rel="stylesheet" href="./node_modules/reveal.js/dist/theme/dracula.css">
     <style>
@@ -15,6 +21,7 @@
     color: var(--r-list-bullet-color);
   }
 </style>
+
 </head>
 <body>
   <div class="reveal">
@@ -399,7 +406,7 @@
           <div style="text-align: left; font-size: 0.64em;">
             <h3 style="margin: 0 0 0.5em; font-size: 1.25em;">Why the long shove stalls</h3>
             <p>Two nine-cube pillars share a single connecting cube. The original box is one cube thick.</p>
-            <p>Figure 3[e] parks two helpers in a third column. For either pillar, that column is outside the box.</p>
+            <p>The algorithm parks two helpers in a third column. For either pillar, that column is outside the box.</p>
             <p>The in-place rule allows only one cube outside at a time.</p>
           </div>
         </div>
@@ -494,6 +501,10 @@
           n moves. The translation cost depends on the distance between the two chains.
           Source: Dumitrescu and Pach, Pushing squares around, Section 3.
         </aside>
+      </section>
+
+      <section>
+        <h2>Questions?</h2>
       </section>
 
     </div>
