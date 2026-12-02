@@ -30,7 +30,7 @@
     <li><a href="#/ProblemDefinition">The sliding-cube model</a></li>
     <li><a href="#/AlgorithmFoundations">Algorithm Foundations</a></li>
     <li><a href="#/operations">The Algorithm's Operations</a></li>
-    <li><a href="#/thin-bridge">Proving the Upper Bound</a></li>
+    <li><a href="#/move-count-bounds">Move-count bounds</a></li>
     <li><a href="#/ProblemDefinition">A Counter Example</a></li>
 
   </ol>
@@ -350,8 +350,38 @@
       </section>
 
 
-      <section>
-          <h2>Execution Time Bounds</h2>
+      <section id="move-count-bounds">
+        <h2 style="margin: 0 0 0.3em; font-size: 1.3em;">Why the Move Bound Is Tight</h2>
+        <p style="margin: 0 0 0.75em; font-size: 0.72em;">
+          \(S=\sum_{c\in C_{\mathrm{in}}}(x_c+y_c+z_c)\), measured from the input box’s minimum corner.
+        </p>
+
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; text-align: left; font-size: 0.62em;">
+          <div>
+            <h3 style="margin: 0 0 0.5em; font-size: 1.25em;">Upper bound · Any input</h3>
+            <p>Each operation uses at most \(k\) moves per unit of potential it removes, for a fixed \(k\).</p>
+            <p>\(\displaystyle M \le k\sum_t(\Pi_t-\Pi_{t+1})
+              = k(\Pi_0-\Pi_{\mathrm{end}})\)</p>
+            <p>Since \(\Pi_{\mathrm{end}}\ge 0\) and \(\Pi_0\le 68S\), the total is <strong>\(O(S)\) moves</strong>.</p>
+          </div>
+
+          <div style="border-inline-start: 1px solid currentColor; padding-inline-start: 24px;">
+            <h3 style="margin: 0 0 0.5em; font-size: 1.25em;">Lower bound · A corner-to-corner path</h3>
+            <p>Start with a monotone path across a \(w\times w\times w\) box, with \(n=3w-2\) cubes.</p>
+            <p>A finished cube needs \((x+1)(y+1)(z+1)\le n\). So each of the \(\Theta(n)\) cubes near the far corner must change some coordinate by \(\Omega(n)\).</p>
+            <p>One move changes one cube by at most one cell per axis. That forces <strong>\(\Omega(n^2)\) moves</strong>. On this path, \(S=0+1+\cdots+(n-1)=\Theta(n^2)\).</p>
+          </div>
+        </div>
+
+        <aside class="notes">
+          The total counts elementary moves. The paper analyzes the time to find the next operation separately.
+          The potential bound follows from w_c at most 17 and x + 2y + 4z at most 4(x + y + z).
+          In the lower bound, a cube in a finished configuration forces its entire box back to the origin
+          to be filled. At least one coordinate must therefore be at most the cube root of n minus one.
+          The last floor(w/2) cubes on the path have all three coordinates at least floor(w/2).
+          Their coordinate sums along the full path are 0, 1, …, n − 1, so S = n(n − 1)/2.
+          Source: Peters et al., Running time, pp. 815–816.
+        </aside>
       </section>
 
 
