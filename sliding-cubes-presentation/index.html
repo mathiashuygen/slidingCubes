@@ -364,16 +364,17 @@
         <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; text-align: left; font-size: 0.7em;">
           <div>
             <h3 style="margin: 0 0 0.5em; font-size: 1.2em;">Elementary moves</h3>
-            <p>Each operation uses at most \(k\) moves per unit of potential decrease.</p>
+            <p>Each operation takes \(O(\Pi_t-\Pi_{t+1})\) moves. The potential drops telescope:</p>
             <div style="font-size: 0.92em;">
               \[
                 \begin{aligned}
-                N_{\mathrm{moves}} &amp;\le k\sum_t(\Pi_t-\Pi_{t+1})\\
-                  &amp;=k(\Pi_0-\Pi_{\mathrm{end}})\\
-                  &amp;\le k\Pi_0 \le 68kS
+                O\!\left(\sum_t(\Pi_t-\Pi_{t+1})\right)
+                  &amp;= O(\Pi_0-\Pi_{\mathrm{end}})\\
+                  &amp;\quad (\Pi_{\mathrm{end}}\ge 0)
                 \end{aligned}
               \]
             </div>
+            <p>The total drop is at most \(\Pi_0\), and \(\Pi_0\) is \(O(S)\) because the coordinate weights are bounded.</p>
             <p>\(S=\sum_{c\in C_{\mathrm{in}}}(x_c+y_c+z_c)\)</p>
             <p style="margin-bottom: 0;"><strong>\(O(S)\) elementary moves</strong></p>
           </div>
@@ -388,10 +389,9 @@
         </div>
 
         <aside class="notes">
-          N_moves counts elementary slides and convex transitions. An operation may use several.
-          The potential drops telescope, and the final potential is nonnegative. Coordinates are
-          relative to the minimum corner of the original box. The factor 68 is the largest
-          weight, 17, times the largest coordinate coefficient, 4.
+          An operation may use several elementary slides and convex transitions.
+          The potential drops telescope, and the final potential is nonnegative.
+          Coordinates are relative to the minimum corner of the original box.
           The connectivity BFS visits the stationary cubes. The route BFS visits possible
           positions of the moving cube while the others stay fixed. For example, [h] may
           need to route a cube under the floor before it can return to a target cell.
