@@ -359,32 +359,29 @@
 
 
       <section id="move-count-bounds">
-        <h2 style="margin: 0 0 0.55em; font-size: 1.3em;">Move Count and Running Time</h2>
+        <h2 style="margin: 0 0 0.55em; font-size: 1.15em;">Move Count and Running Time</h2>
 
-        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; text-align: left; font-size: 0.7em;">
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; text-align: left; font-size: 0.64em; line-height: 1.32;">
           <div>
-            <h3 style="margin: 0 0 0.5em; font-size: 1.2em;">Elementary moves</h3>
-            <p>Each operation takes \(O(\Pi_t-\Pi_{t+1})\) moves. The potential drops telescope:</p>
-            <div style="font-size: 0.92em;">
-              \[
-                \begin{aligned}
-                O\!\left(\sum_t(\Pi_t-\Pi_{t+1})\right)
-                  &amp;= O(\Pi_0-\Pi_{\mathrm{end}})\\
-                  &amp;\quad (\Pi_{\mathrm{end}}\ge 0)
-                \end{aligned}
-              \]
-            </div>
-            <p>The total drop is at most \(\Pi_0\), and \(\Pi_0\) is \(O(S)\) because the coordinate weights are bounded.</p>
-            <p>\(S=\sum_{c\in C_{\mathrm{in}}}(x_c+y_c+z_c)\)</p>
-            <p style="margin-bottom: 0;"><strong>\(O(S)\) elementary moves</strong></p>
+            <h3 style="margin: 0 0 0.5em; font-size: 1.15em;">Elementary moves</h3>
+            <p style="margin: 0 0 0.55em;">Each operation uses \(O(\Pi_t-\Pi_{t+1})\) moves.</p>
+            <p style="margin: 0 0 0.55em;">The potential drops add up to</p>
+            <p style="margin: 0 0 0.65em;">
+              \(\sum_t(\Pi_t-\Pi_{t+1})\)<br>
+              \(=\Pi_0-\Pi_{\mathrm{end}}\le \Pi_0\).
+            </p>
+            <p style="margin: 0 0 0.55em;">
+              \(\Pi_0=O(S)\), with \(S=\sum_{c\in C_{\mathrm{in}}}(x_c+y_c+z_c)\).
+            </p>
+            <p style="margin: 0;"><strong>\(O(S)\) elementary moves</strong></p>
           </div>
 
           <div style="border-inline-start: 1px solid currentColor; padding-inline-start: 24px;">
-            <h3 style="margin: 0 0 0.5em; font-size: 1.2em;">Finding the next operation</h3>
-            <p><strong>Connectivity.</strong> BFS on the face-adjacency graph takes \(O(n)\) per check. Cache the cut-cube flags.</p>
-            <p><strong>Shortest route.</strong> When needed, BFS over legal positions of one cube takes \(O(n)\) per candidate.</p>
-            <p>Up to \(n\) candidates give \(O(n^2)\) time per operation.</p>
-            <p style="margin-bottom: 0;"><strong>\(O(Mn^2)\) total time</strong> for \(M\) operations on \(n\) cubes.</p>
+            <h3 style="margin: 0 0 0.5em; font-size: 1.15em;">Finding the next operation</h3>
+            <p style="margin: 0 0 0.55em;"><strong>Connectivity.</strong> BFS on the face-adjacency graph takes \(O(n)\) per check. Cache the cut-cube flags.</p>
+            <p style="margin: 0 0 0.55em;"><strong>Shortest route.</strong> BFS over one cube’s legal positions takes \(O(n)\) per candidate.</p>
+            <p style="margin: 0 0 0.55em;">Up to \(n\) candidates give \(O(n^2)\) time per operation.</p>
+            <p style="margin: 0;"><strong>\(O(Mn^2)\) total time</strong> for \(M\) operations on \(n\) cubes.</p>
           </div>
         </div>
 
