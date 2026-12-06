@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Sliding Cubes Remote</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      background: #191919;
+      color: #f8f8f2;
+      font: 1rem system-ui, sans-serif;
+    }
+    main {
+      width: min(28rem, calc(100% - 2rem));
+    }
+    h1 { font-size: 1.5rem; }
+    .buttons { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+    button {
+      min-height: 5rem;
+      border: 0;
+      border-radius: .65rem;
+      font: inherit;
+      font-weight: 650;
+      background: #35313d;
+      color: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    button[value="next"] { background: #bd93f9; color: #191919; }
+    button:disabled { opacity: .65; }
+    button:focus-visible { outline: 2px solid #f8f8f2; outline-offset: 3px; }
+    #status { min-height: 2.8em; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Sliding Cubes Remote</h1>
+    <div class="buttons">
+      <button type="button" value="prev" disabled>‹ Previous</button>
+      <button type="button" value="next" disabled>Next ›</button>
+    </div>
+    <p id="status" role="status"></p>
+  </main>
+  <script>
+    const token = location.hash.slice(1);
+    const buttons = [...document.querySelectorAll("button")];
+    const status = document.getElementById("status");
+
+    if (!token) {
+      status.textContent = "Open the full phone link from the laptop terminal.";
+    } else {
+      buttons.forEach((button) => {
+        button.disabled = false;
+        button.addEventListener("click", async () => {
+          buttons.forEach((control) => { control.disabled = true; });
+          try {
+            const response = await fetch("/api/remote/" + button.value, {
+              method: "POST",
+              headers: { Authorization: "Bearer " + token },
+              redirect: "error",
+            });
+            if (response.status === 401) {
+              status.textContent = "Open the current phone link from the laptop terminal.";
+            } else {
+              status.textContent = response.ok ? "Command sent." : "Command failed. Try again.";
+            }
+          } catch {
+            status.textContent = "Could not reach the laptop. Check Tailscale and try again.";
+          } finally {
+            buttons.forEach((control) => { control.disabled = false; });
+          }
+        });
+      });
+    }
+  </script>
+</body>
+</html>

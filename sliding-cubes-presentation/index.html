@@ -527,12 +527,43 @@
       frame.contentWindow.postMessage(frame.closest("section") === Reveal.getCurrentSlide() ? "slide:start" : "slide:stop", event.origin);
     });
 
+    async function listenForRemoteCommands() {
+      let session = "";
+      let cursor = 0;
+
+      async function poll() {
+        try {
+          const query = new URLSearchParams({ session, after: cursor });
+          const response = await fetch(`/api/remote/commands?${query}`, { cache: "no-store" });
+          if (!response.ok) return;
+
+          const update = await response.json();
+          for (const command of update.commands) {
+            if (command.action === "next") Reveal.next();
+            if (command.action === "prev") Reveal.prev();
+          }
+          session = update.session;
+          cursor = update.cursor;
+        } catch {
+          // Keep the cursor so queued commands can be received after reconnecting.
+        } finally {
+          window.setTimeout(poll, 250);
+        }
+      }
+
+      await poll();
+    }
+
     Reveal.initialize({
       hash: true,
       slideNumber: true,
       transition: "none",
       katex: { local: "./node_modules/katex" },
       plugins: [RevealMath.KaTeX, RevealNotes],
+    }).then(() => {
+      if (new URLSearchParams(location.search).get("remote") === "1") {
+        listenForRemoteCommands();
+      }
     });
   </script>
 </body>
