@@ -37,7 +37,7 @@
     <li><a href="#/ProblemDefinition">The sliding-cube model</a></li>
     <li><a href="#/AlgorithmFoundations">Algorithm Foundations</a></li>
     <li><a href="#/operations">The Algorithm's Operations</a></li>
-    <li><a href="#/move-count-bounds">Upper bound on moves</a></li>
+    <li><a href="#/move-count-bounds">Move count and running time</a></li>
     <li><a href="#/thin-bridge">The thin bridge</a></li>
     <li><a href="#/sliding-squares-goal">2D sliding squares</a></li>
 
@@ -359,34 +359,42 @@
 
 
       <section id="move-count-bounds">
-        <h2 style="margin: 0 0 0.45em; font-size: 1.3em;">Upper Bound on Moves</h2>
-        <p style="margin: 0 0 0.85em; font-size: 0.75em;">
-          Each operation uses at most \(k\) moves per unit of potential it removes, for a fixed \(k\).
-        </p>
+        <h2 style="margin: 0 0 0.55em; font-size: 1.3em;">Move Count and Running Time</h2>
 
-        <div style="font-size: 0.8em;">
-          \[
-            \begin{aligned}
-            M &amp;\le k\sum_t(\Pi_t-\Pi_{t+1}) \\
-              &amp;= k(\Pi_0-\Pi_{\mathrm{end}}) \le k\Pi_0
-            \end{aligned}
-          \]
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; text-align: left; font-size: 0.7em;">
+          <div>
+            <h3 style="margin: 0 0 0.5em; font-size: 1.2em;">Elementary moves</h3>
+            <p>Each operation uses at most \(k\) moves per unit of potential decrease.</p>
+            <div style="font-size: 0.92em;">
+              \[
+                \begin{aligned}
+                N_{\mathrm{moves}} &amp;\le k\sum_t(\Pi_t-\Pi_{t+1})\\
+                  &amp;=k(\Pi_0-\Pi_{\mathrm{end}})\\
+                  &amp;\le k\Pi_0 \le 68kS
+                \end{aligned}
+              \]
+            </div>
+            <p>\(S=\sum_{c\in C_{\mathrm{in}}}(x_c+y_c+z_c)\)</p>
+            <p style="margin-bottom: 0;"><strong>\(O(S)\) elementary moves</strong></p>
+          </div>
+
+          <div style="border-inline-start: 1px solid currentColor; padding-inline-start: 24px;">
+            <h3 style="margin: 0 0 0.5em; font-size: 1.2em;">Finding the next operation</h3>
+            <p><strong>Connectivity.</strong> BFS on the face-adjacency graph takes \(O(n)\) per check. Cache the cut-cube flags.</p>
+            <p><strong>Shortest route.</strong> When needed, BFS over legal positions of one cube takes \(O(n)\) per candidate.</p>
+            <p>Up to \(n\) candidates give \(O(n^2)\) time per operation.</p>
+            <p style="margin-bottom: 0;"><strong>\(O(Mn^2)\) total time</strong> for \(M\) operations on \(n\) cubes.</p>
+          </div>
         </div>
 
-        <p style="margin: 0.8em 0 0; font-size: 0.72em;">
-          The initial potential satisfies \(\Pi_0\le 68S\), where
-          \(S=\sum_{c\in C_{\mathrm{in}}}(x_c+y_c+z_c)\).
-        </p>
-        <p style="margin: 0.65em 0 0; font-size: 0.93em;">
-          <strong>\(O(S)\) elementary moves</strong>
-        </p>
-
         <aside class="notes">
-          Here M is the total number of elementary moves. In the sum, each intermediate
-          potential appears once with each sign, leaving the initial minus the final
-          potential. The final potential is nonnegative. Coordinates are measured from
-          the minimum corner of the original bounding box. The factor 68 comes from
-          the largest weight, 17, times the largest coordinate coefficient, 4.
+          N_moves counts elementary slides and convex transitions. An operation may use several.
+          The potential drops telescope, and the final potential is nonnegative. Coordinates are
+          relative to the minimum corner of the original box. The factor 68 is the largest
+          weight, 17, times the largest coordinate coefficient, 4.
+          The connectivity BFS visits the stationary cubes. The route BFS visits possible
+          positions of the moving cube while the others stay fixed. For example, [h] may
+          need to route a cube under the floor before it can return to a target cell.
           Source: Peters et al., pp. 815–816.
         </aside>
       </section>
