@@ -54,7 +54,7 @@ const demos = {
 			...Array.from({ length: 10 }, (_, z): Cell => [0, 0, z]),
 			...Array.from({ length: 9 }, (_, z): Cell => [2, 0, z])],
 		operation: "i",
-		highlight: [[2, 0, 0], [3, 0, 0]],
+		highlight: Array.from({ length: 9 }, (_, i): Cell => [2, 0, i + 1]),
 	}),
 	j: (): Demo => ({
 		start: [[0, 0, 0], [0, 1, 0], [0, 2, 0], [0, 2, 1], [1, 2, 1], [2, 0, 0], [2, 1, 0], [2, 2, 0], [2, 2, 1], [3, 0, 0], [4, 0, 0]],
