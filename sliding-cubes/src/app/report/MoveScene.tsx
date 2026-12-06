@@ -174,15 +174,16 @@ export default function MoveScene(props: MoveSceneProps) {
 			{(slideActive !== null || visible) && (
 				<Canvas
 					frameloop={playing ? "always" : "demand"}
-					camera={{ up: topDown ? [0, 1, 0] : [0, 0, 1],
+					camera={{ up: [0, 0, 1],
 						fov: 40,
+						// Start nearly overhead, with a slight tilt to give the orbit a heading.
 						position: topDown
-							? [middle.x, middle.y, middle.z + distance]
+							? [middle.x, middle.y - distance * 0.1, middle.z + distance]
 							: [middle.x + distance * 0.8, middle.y - distance * 1.3, middle.z + distance * 0.8], }}
 				>
 					<ambientLight intensity={0.75} />
 					<directionalLight position={[middle.x + 6, middle.y - 9, middle.z + 12]} intensity={1.5} />
-					<OrbitControls makeDefault target={middle} enableZoom={false} enableRotate={!topDown} />
+					<OrbitControls makeDefault target={middle} enableZoom={false} />
 					<gridHelper
 						args={[Math.ceil(size) + 6, Math.ceil(size) + 6, "#a1a1aa", "#d4d4d8"]}
 						rotation={[Math.PI / 2, 0, 0]}
