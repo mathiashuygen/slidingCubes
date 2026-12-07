@@ -5,6 +5,8 @@ A browser game and visualiser for reconfiguring modular robots in the sliding sq
 - **2D:** reach a target shape. Reference solver: Dumitrescu and Pach, *Pushing Squares Around* (Graphs and Combinatorics 22, 2006), Section 3.
 - **3D:** compact the cubes into the corner of their bounding box, in place. Reference solver: Kostitsyna, Ophelders, Parada, Peters, Sonke and Speckmann, *Optimal In-Place Compaction of Sliding Cubes* (JoCG 16(1), 2025).
 
+Live app: [sliding-cubes.vercel.app](https://sliding-cubes.vercel.app)
+
 ## Running
 
 You need [Node.js](https://nodejs.org/) 24 or newer (it comes with `npm`). Check with `node -v`.
