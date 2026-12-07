@@ -14,6 +14,9 @@ export const metadata: Metadata = {
 
 const GITHUB = "https://github.com/mathiashuygen/slidingCubes";
 
+// Pinned to the commit that added the journal, so the link survives branch changes.
+const AI_JOURNAL = `${GITHUB}/blob/0a833963f7eb41cbd2d213e83bde15eb320af6cf/ai-journal/ai-journal.pdf`;
+
 const TEST_REVISION = `${GITHUB}/commit/c4e784b8d5f6fb949d64fb0316f19f7aa7471960`;
 
 const sections = [
@@ -74,6 +77,13 @@ export default function Report() {
 						github.com/mathiashuygen/slidingCubes
 					</a>{" "}
 					<Cite n={3} />
+				</p>
+				<p className="text-sm">
+					AI journal:{" "}
+					<a href={AI_JOURNAL} className="text-sky-700 hover:underline dark:text-sky-400">
+						ai-journal.pdf
+					</a>{" "}
+					<Cite n={4} />
 				</p>
 			</header>
 
@@ -462,6 +472,12 @@ export default function Report() {
 						[3] Project source code: M. L. Huygen and I. Jdaoudi. <em>slidingCubes</em>.{" "}
 						<a href={GITHUB} className="text-sky-700 hover:underline dark:text-sky-400">
 							{GITHUB}
+						</a>
+					</li>
+					<li id="ref-4" className="scroll-mt-6">
+						[4] AI journal: every prompt and written reply from the AI chats used for this project (two Claude Code chats and one ChatGPT chat).{" "}
+						<a href={AI_JOURNAL} className="text-sky-700 hover:underline dark:text-sky-400">
+							ai-journal/ai-journal.pdf
 						</a>
 					</li>
 				</ol>
