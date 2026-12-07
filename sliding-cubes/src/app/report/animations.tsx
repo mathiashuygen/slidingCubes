@@ -7,7 +7,7 @@ import { Board2D } from "@/components/Board2D";
 import { MoveRecorder } from "@/solvers/common";
 import { levels2D, toConfiguration } from "@/game/levels";
 import { relocateChain, solve2D } from "@/solvers/dumitrescuPach";
-import { firstCompactionOperation } from "@/solvers/peters";
+import { compact3D, firstCompactionOperation } from "@/solvers/peters";
 import type { ColorGroup } from "./MoveScene";
 import { type OperationDemoName, operationDemo } from "./operationDemos";
 
@@ -116,6 +116,22 @@ export function OperationAnimation({ name, label, embedded = false }: { name: Op
 }
 
 const operationStepMs = (moves: Move[]) => moves.length > 20 ? 280 : 850;
+
+export function TenCubeCompactionAnimation() {
+	const demo = useMemo(() => {
+		const start: Cell[] = [
+			[1, 0, 0], [2, 0, 0], [0, 1, 0], [0, 2, 0], [1, 2, 0], [2, 2, 0],
+			[1, 0, 1], [1, 1, 1], [2, 1, 1], [2, 2, 1],
+		];
+		const config = new Configuration(start);
+		const box = config.boundingBox();
+		const { moves, stopped } = compact3D(config, box, true);
+		if (stopped) throw new Error(stopped);
+		return { start, moves, box };
+	}, []);
+
+	return <MoveScene {...demo} stepMs={550} fill />;
+}
 
 function MovePlayer({ start, moves, box, groups, label, caption, flat = false, stepMs = operationStepMs(moves) }: {
 	start: Cell[]; moves: Move[]; box?: Box; groups: ColorGroup[]; label?: string; caption?: string; flat?: boolean; stepMs?: number;
